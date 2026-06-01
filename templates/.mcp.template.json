@@ -1,0 +1,20 @@
+{
+  "$comment": "Save as .mcp.json at the project root (shared, committed) or add servers with 'claude mcp add'. The top-level key MUST be 'mcpServers'. Use ${VAR} to reference environment variables. Local stdio servers use command/args/env; remote servers use type http or sse with a url. Inspect with /mcp.",
+  "mcpServers": {
+    "local-stdio-server": {
+      "command": "npx",
+      "args": ["-y", "[package-name]"],
+      "env": {
+        "API_KEY": "${SOME_API_KEY}"
+      }
+    },
+    "remote-http-server": {
+      "type": "http",
+      "url": "https://[host]/mcp/"
+    },
+    "remote-sse-server": {
+      "type": "sse",
+      "url": "https://[host]/sse"
+    }
+  }
+}
