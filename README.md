@@ -2,7 +2,9 @@
 
 Quick decisions and minimal recipes for customizing Anthropic's Claude Code without turning your repo into prompt soup.
 
-This is the Claude Code counterpart to the GitHub Copilot cheat sheet. The concepts map closely, but the file locations, frontmatter, and activation rules are different. Everything here is based on the official Claude Code documentation at <https://code.claude.com/docs>.
+This is the Claude Code counterpart to the GitHub Copilot cheat sheet. The concepts map closely, but the file locations, frontmatter, and activation rules are different. Everything here is based on the official Claude Code documentation at <https://code.claude.com/docs> and the cheatsheets listed under Docs To Bookmark.
+
+New here? Read [Daily Driver](#daily-driver-cli-and-session) first for the commands and shortcuts you will use every day, then come back for the customization recipes.
 
 ## Pack Contents
 
@@ -315,6 +317,114 @@ Within a directory, `CLAUDE.local.md` is appended after `CLAUDE.md`. If two rule
 - If Claude needs external tools or data, use MCP.
 - If a task should be isolated from the parent context, delegate to a subagent.
 
+## Daily Driver: CLI and Session
+
+The essentials for working in a Claude Code session, before any customization.
+
+### Install and launch
+
+| Action | Command |
+| --- | --- |
+| Install (Windows PowerShell) | `irm https://claude.ai/install.ps1 \| iex` |
+| Install (macOS/Linux) | `curl -fsSL https://claude.ai/install.sh \| bash` |
+| Install (npm, Node 18+) | `npm install -g @anthropic-ai/claude-code` |
+| Start in a project | `cd your-project && claude` |
+| Update | `claude update` |
+| One-shot, non-interactive | `claude -p "your prompt"` |
+| Pick a model on launch | `claude --model opus` |
+
+### Built-in slash commands you will reach for
+
+Type `/` on an empty prompt to see every command in your setup (built-in, custom, plugin, and MCP).
+
+| Command | What it does |
+| --- | --- |
+| `/init` | Explore the codebase and generate a starter `CLAUDE.md`. |
+| `/clear` | Wipe conversation history; project memory stays. |
+| `/compact [focus]` | Summarize the conversation to free up context. |
+| `/context` | Show what is loaded into the context window and where it is spent. |
+| `/cost` and `/usage` | Token spend for the session, and your plan's rate-limit status. |
+| `/model` | View or switch the active model. |
+| `/rewind` | Roll the conversation and/or code back to a checkpoint (also `Esc Esc`). |
+| `/memory` | View or edit the `CLAUDE.md` files in scope and toggle auto memory. |
+| `/agents` | List, create, or edit subagents. |
+| `/skills` | List the skills available this session. |
+| `/hooks` | View hook configuration for tool events. |
+| `/mcp` | Manage MCP server connections and authentication. |
+| `/permissions` | View or change which tools require approval. |
+| `/review [PR]` | Review a pull request locally. |
+| `/btw <question>` | Ask a side question without consuming the main context. |
+| `/doctor` | Diagnose install and environment issues. |
+
+### Keyboard shortcuts
+
+| Key | Action |
+| --- | --- |
+| `Shift+Tab` | Cycle permission mode: default to acceptEdits to plan. |
+| `Esc` | Interrupt Claude mid-response. |
+| `Esc Esc` | Open the rewind/checkpoint menu. |
+| `!` (prefix) | Run a bash command directly. |
+| `@` + path | Reference a file or directory in your prompt. |
+| `\` + Enter | Insert a newline. |
+| `Ctrl+R` | Reverse-search prompt history. |
+| `Ctrl+O` | Expand to the full verbose transcript. |
+| `Ctrl+C` | Cancel input, or exit on an empty prompt. |
+| `?` | Show the exact shortcuts for your terminal or IDE. |
+
+Shortcuts vary slightly by terminal and IDE; press `?` in a session for your exact list.
+
+### Permission modes
+
+Cycle with `Shift+Tab`. Modes control how much Claude can do without asking.
+
+- default: asks before anything that touches your machine.
+- acceptEdits: auto-approves file edits; shell commands still prompt.
+- plan: read-only; Claude explores and proposes but will not edit or run commands. Enter directly with `/plan`.
+
+Tune per project with `/permissions` or a `permissions` block in `.claude/settings.json` (`allow`, `ask`, `deny`).
+
+### Headless mode (automation and CI)
+
+Use `-p`/`--print` for scripts, CI, and bots.
+
+| Command | Purpose |
+| --- | --- |
+| `claude -p "query"` | Run once, print result, exit. |
+| `claude -p --output-format json "query"` | Structured output with cost, duration, session id. |
+| `claude -c -p "query"` | Continue the most recent conversation. |
+| `claude --resume <id> -p "query"` | Resume a specific session. |
+| `claude --max-turns 3 -p "query"` | Cap agentic turns. |
+
+### Checkpointing and rewind
+
+Claude Code auto-tracks file edits so you can roll back. Open the menu with `Esc Esc` or `/rewind`, then choose to restore the conversation, the code, or both. Caveat: changes made by bash commands (`rm`, `mv`, `cp`) and manual edits outside Claude Code are not tracked. Checkpoints complement Git; they do not replace it.
+
+### Plugins and git worktrees (when you scale up)
+
+- Plugins bundle commands, agents, skills, hooks, and MCP servers. Manage with `/plugin`; add a marketplace with `/plugin marketplace add <url-or-path>` and install with `/plugin install <name>@<marketplace>`.
+- Git worktrees let you run parallel Claude sessions on different branches with no `git stash` churn: `git worktree add ../app-feature -b feature/x main`, then `cd ../app-feature && claude`. Good for hotfix-while-developing and isolated experiments.
+
+## Choosing a Model
+
+Balance three things: capability, speed, and cost. Switch anytime with `/model` or `claude --model <name>`.
+
+| Model | Best for |
+| --- | --- |
+| Opus | Long-horizon agentic coding, large refactors, complex system design, multi-hour autonomous tasks. Highest capability and cost. |
+| Sonnet | Day-to-day coding, data analysis, content, visual understanding, agentic tool use. The balanced default. |
+| Haiku | Real-time and high-volume tasks, cost-sensitive work, and subagent tasks that still need solid reasoning. Fastest and cheapest. |
+
+Two ways to start:
+
+- Start cheap (Haiku), test your use case, and upgrade only where you hit capability gaps. Best for prototyping, tight latency, and high-volume simple tasks.
+- Start capable (Opus), then optimize down to cheaper models over time. Best for complex reasoning and advanced coding where accuracy beats cost.
+
+Per-customization model control:
+
+- Subagents and skills accept a `model` field (`opus`, `sonnet`, `haiku`, or `inherit`).
+- A slash command or skill can pin a model in frontmatter for one task.
+- Pick `inherit` to follow whatever the main session is using.
+
 ## Repo Examples In This Pack
 
 - Project memory: [`examples/CLAUDE.md`](examples/CLAUDE.md)
@@ -345,5 +455,9 @@ Within a directory, `CLAUDE.local.md` is appended after `CLAUDE.md`. If two rule
 - Hooks guide: <https://code.claude.com/docs/en/hooks-guide>
 - MCP: <https://code.claude.com/docs/en/mcp>
 - The `.claude` directory: <https://code.claude.com/docs/en/claude-directory>
+- Official cheatsheet (glossary, commands, shortcuts): <https://support.claude.com/en/articles/14553413-claude-code-cheatsheet>
+- Community cheat sheet (kept current per release): <https://cc.storyfox.cz/>
+- Awesome Claude Code cheatsheet (install, plugins, MCP catalog): <https://awesomeclaude.ai/code-cheatsheet>
+- Choosing a model: <https://platform.claude.com/docs/en/about-claude/models/choosing-a-model>
 
 *Produced on June 1, 2026.*
